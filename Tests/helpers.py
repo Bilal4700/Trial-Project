@@ -1,7 +1,8 @@
 
 from time import sleep
 from uuid import uuid4
-
+import os
+from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.common.exceptions import StaleElementReferenceException
@@ -18,6 +19,15 @@ PASSWORD = "Password123!"
 
 def new_user():
     return "test_" + uuid4().hex[:10]
+
+def make_driver():
+    options = webdriver.ChromeOptions()
+    if os.environ.get("HEADLESS") == "1":
+        options.add_argument("--headless=new")         # no window: the server has no screen
+        options.add_argument("--no-sandbox")           # needed when Chrome runs as a service user
+        options.add_argument("--disable-dev-shm-usage")# avoids crashes from small /dev/shm on servers
+        options.add_argument("--window-size=1920,1080")# so the page lays out like a real desktop
+    return webdriver.Chrome(options=options)
 
 def click(driver, text):
 

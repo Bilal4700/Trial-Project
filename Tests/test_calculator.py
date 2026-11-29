@@ -1,9 +1,9 @@
 from selenium import webdriver
-from helpers import sign_in, calculate, result
+from helpers import sign_in, calculate, result, make_driver
 
 
 def test_calculator():
-    driver = webdriver.Chrome()
+    driver = make_driver()
     driver.maximize_window()
 
     try:

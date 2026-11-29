@@ -1,23 +1,34 @@
-# Build output
-bin/
-obj/
+# .NET
 **/bin/
 **/obj/
 
-# Local IDE settings
-.vs/
-.vscode/
-*.user
-*.suo
-*.rsuser
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
 
-# Local .NET tooling/cache files
-*.lscache
-
-# SQLite runtime sidecar files
-*.db-shm
-*.db-wal
-
-# OS files
-Thumbs.db
+# macOS
 .DS_Store
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+crash.log
+
+# Generated deployment files
+inventory.ini
+app_server_ip.txt
+app_server_private_ip.txt
+image_tag.txt
+git_commit.txt
+
+# Credentials and secrets
+.env
+*.pem
+*.key
+*.tfbackend

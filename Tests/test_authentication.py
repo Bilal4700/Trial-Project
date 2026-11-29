@@ -2,10 +2,11 @@ from time import sleep
 from selenium import webdriver
 
 from helpers import (URL, PASSWORD, new_user,register, login, fill, click)
+from helpers import make_driver
 
 
 def test_authentication():
-    driver = webdriver.Chrome()
+    driver = make_driver()
     driver.maximize_window()
 
     try:

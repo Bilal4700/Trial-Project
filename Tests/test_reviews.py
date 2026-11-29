@@ -2,11 +2,11 @@ from time import sleep
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 
-from helpers import URL
+from helpers import URL, make_driver
 
 
 def test_reviews():
-    driver = webdriver.Chrome()
+    driver = make_driver()
     driver.maximize_window()
 
     try:
