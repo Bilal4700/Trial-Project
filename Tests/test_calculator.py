@@ -4,7 +4,6 @@ from helpers import sign_in, calculate, result, make_driver
 
 def test_calculator():
     driver = make_driver()
-    driver.maximize_window()
 
     try:
         # Register and login

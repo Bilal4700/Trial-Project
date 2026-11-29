@@ -22,12 +22,23 @@ def new_user():
 
 def make_driver():
     options = webdriver.ChromeOptions()
+
     if os.environ.get("HEADLESS") == "1":
-        options.add_argument("--headless=new")         # no window: the server has no screen
-        options.add_argument("--no-sandbox")           # needed when Chrome runs as a service user
-        options.add_argument("--disable-dev-shm-usage")# avoids crashes from small /dev/shm on servers
-        options.add_argument("--window-size=1920,1080")# so the page lays out like a real desktop
-    return webdriver.Chrome(options=options)
+        options.add_argument("--headless=new")
+        options.add_argument("--no-sandbox")
+        options.add_argument("--disable-dev-shm-usage")
+        options.add_argument("--window-size=1920,1080")
+
+    driver = webdriver.Chrome(options=options)
+
+    if os.environ.get("HEADLESS") == "1":
+        driver.set_window_size(1920, 1080)
+    else:
+        driver.maximize_window()
+
+    print("Browser window:", driver.get_window_size())
+
+    return driver
 
 def click(driver, text):
 

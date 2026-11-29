@@ -7,7 +7,6 @@ from helpers import make_driver
 
 def test_authentication():
     driver = make_driver()
-    driver.maximize_window()
 
     try:
         # Test 1: Register and login
@@ -44,6 +43,12 @@ def test_authentication():
 
         assert "/calculator" not in driver.current_url
         print("PASS: Invalid username rejected")
+
+    except Exception:
+        driver.save_screenshot("auth_error.png")
+        print("Current URL:", driver.current_url)
+        print("Browser window:", driver.get_window_size())
+        raise
 
     finally:
         driver.quit()

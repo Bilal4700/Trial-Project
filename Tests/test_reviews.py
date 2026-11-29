@@ -7,7 +7,6 @@ from helpers import URL, make_driver
 
 def test_reviews():
     driver = make_driver()
-    driver.maximize_window()
 
     try:
         # Navigate to the homepage
