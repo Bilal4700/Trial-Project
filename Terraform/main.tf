@@ -1,3 +1,4 @@
+
 terraform {
   required_providers {
     aws = {
@@ -46,6 +47,8 @@ resource "aws_instance" "app_server" {
     Project = "ENSF519-Final-Project"
     Managed = "Terraform"
   }
+}
+
 resource "aws_eip" "app_server_ip" {
   domain = "vpc"
 
@@ -59,4 +62,4 @@ resource "aws_eip" "app_server_ip" {
 resource "aws_eip_association" "app_server_ip_association" {
   instance_id   = aws_instance.app_server.id
   allocation_id = aws_eip.app_server_ip.id
-}}
+}
