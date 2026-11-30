@@ -1,0 +1,53 @@
+---
+- name: Deploy CalculatorApp Docker container
+  hosts: appserver
+  become: true
+
+  vars:
+    container_name: calculatorapp
+    host_port: 8080
+    container_port: 8080
+
+  tasks:
+    - name: Pull Docker image from Docker Hub
+      ansible.builtin.command:
+        cmd: "docker pull {{ image_tag }}"
+
+    - name: Check if previous container exists
+      ansible.builtin.command:
+        cmd: "docker container inspect {{ container_name }}"
+      register: existing_container
+      failed_when: false
+      changed_when: false
+
+    - name: Remove previous container
+      ansible.builtin.command:
+        cmd: "docker rm -f {{ container_name }}"
+      when: existing_container.rc == 0
+
+    - name: Run CalculatorApp container
+      ansible.builtin.command:
+        cmd: >
+          docker run -d
+          --name {{ container_name }}
+          --restart unless-stopped
+          -p {{ host_port }}:{{ container_port }}
+          {{ image_tag }}
+
+    - name: Wait for application to become available
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ host_port }}"
+        status_code: 200
+      register: app_response
+      until: app_response.status | default(0) == 200
+      retries: 30
+      delay: 2
+
+    - name: Verify running Docker containers
+      ansible.builtin.command: docker ps
+      register: running_containers
+      changed_when: false
+
+    - name: Display running containers
+      ansible.builtin.debug:
+        var: running_containers.stdout_lines
