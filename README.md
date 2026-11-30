@@ -4,6 +4,8 @@ Blazor Server calculator trial project with user registration, login tracking, a
 
 ## Test CI/CD
 
+## Test CI/CD 2
+
 ## Project Structure
 
 - `CalculatorApp/Components` contains the Blazor UI.
