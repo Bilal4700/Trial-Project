@@ -2,6 +2,8 @@
 
 Blazor Server calculator trial project with user registration, login tracking, and calculation history backed by Entity Framework Core.
 
+## Test CI/CD
+
 ## Project Structure
 
 - `CalculatorApp/Components` contains the Blazor UI.
