@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: calculatorapp
+
+spec:
+  replicas: 3
+
+  selector:
+    matchLabels:
+      app: calculatorapp
+
+  template:
+    metadata:
+      labels:
+        app: calculatorapp
+
+    spec:
+      containers:
+        - name: calculatorapp
+          image: "{{ image_tag }}"
+          imagePullPolicy: Always
+
+          ports:
+            - containerPort: 8080
+
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 5
+
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 10
+
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"

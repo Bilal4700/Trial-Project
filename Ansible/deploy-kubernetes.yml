@@ -1,0 +1,111 @@
+---
+- name: Deploy CalculatorApp using Kubernetes
+  hosts: appserver
+  become: true
+
+  tasks:
+    - name: Download K3s installation script
+      ansible.builtin.get_url:
+        url: https://get.k3s.io
+        dest: /tmp/install-k3s.sh
+        mode: "0755"
+
+    - name: Install K3s
+      ansible.builtin.command:
+        cmd: /bin/sh /tmp/install-k3s.sh
+      environment:
+        INSTALL_K3S_EXEC: "server --disable=traefik --disable=servicelb"
+      args:
+        creates: /usr/local/bin/k3s
+
+    - name: Enable and start K3s
+      ansible.builtin.systemd:
+        name: k3s
+        state: started
+        enabled: true
+
+    - name: Wait for Kubernetes API
+      ansible.builtin.command:
+        cmd: k3s kubectl get nodes
+      register: cluster_status
+      until: cluster_status.rc == 0
+      retries: 30
+      delay: 5
+      changed_when: false
+
+    - name: Wait for Kubernetes node to become ready
+      ansible.builtin.command:
+        cmd: k3s kubectl wait --for=condition=Ready nodes --all --timeout=300s
+      changed_when: false
+
+    - name: Create Kubernetes deployment directory
+      ansible.builtin.file:
+        path: /opt/calculatorapp/kubernetes
+        state: directory
+        mode: "0755"
+
+    - name: Transfer Kubernetes deployment configuration
+      ansible.builtin.template:
+        src: ../Kubernetes/deployment.yml
+        dest: /opt/calculatorapp/kubernetes/deployment.yml
+        mode: "0644"
+
+    - name: Transfer Kubernetes service configuration
+      ansible.builtin.copy:
+        src: ../Kubernetes/service.yml
+        dest: /opt/calculatorapp/kubernetes/service.yml
+        mode: "0644"
+
+    - name: Apply Kubernetes deployment
+      ansible.builtin.command:
+        cmd: k3s kubectl apply -f /opt/calculatorapp/kubernetes/deployment.yml
+
+    - name: Apply Kubernetes service
+      ansible.builtin.command:
+        cmd: k3s kubectl apply -f /opt/calculatorapp/kubernetes/service.yml
+
+    - name: Wait for application deployment
+      ansible.builtin.command:
+        cmd: k3s kubectl rollout status deployment/calculatorapp --timeout=300s
+      register: rollout_status
+      changed_when: false
+
+    - name: Display rollout status
+      ansible.builtin.debug:
+        var: rollout_status.stdout
+
+    - name: Verify Kubernetes deployment
+      ansible.builtin.command: k3s kubectl get deployments
+      register: deployments
+      changed_when: false
+
+    - name: Display Kubernetes deployments
+      ansible.builtin.debug:
+        var: deployments.stdout_lines
+
+    - name: Verify Kubernetes pods
+      ansible.builtin.command: k3s kubectl get pods -l app=calculatorapp -o wide
+      register: pods
+      changed_when: false
+
+    - name: Display Kubernetes pods
+      ansible.builtin.debug:
+        var: pods.stdout_lines
+
+    - name: Verify Kubernetes service
+      ansible.builtin.command: k3s kubectl get services
+      register: services
+      changed_when: false
+
+    - name: Display Kubernetes services
+      ansible.builtin.debug:
+        var: services.stdout_lines
+
+    - name: Verify application availability
+      ansible.builtin.uri:
+        url: "http://{{ ansible_host }}:30080"
+        status_code: 200
+      register: app_response
+      until: app_response.status | default(0) == 200
+      retries: 30
+      delay: 2
