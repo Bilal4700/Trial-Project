@@ -4,8 +4,8 @@ output "instance_id" {
 }
 
 output "public_ip" {
-  description = "Application server public IP"
-  value       = aws_instance.app_server.public_ip
+  description = "Application server static public IP"
+  value       = aws_eip.app_server_ip.public_ip
 }
 
 output "private_ip" {
