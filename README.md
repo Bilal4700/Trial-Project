@@ -17,6 +17,7 @@ Blazor Server calculator trial project with user registration, login tracking, a
 ## Test CI/CD 7
 
 ## Test CI/CD 8
+sda
 
 ## Project Structure
 
